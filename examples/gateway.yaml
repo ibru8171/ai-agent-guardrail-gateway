@@ -1,0 +1,36 @@
+# guardgate configuration: which MCP servers to protect, and the policy to apply.
+agent: support-agent
+audit_db: ../guardgate_audit.db        # shared with the dashboard (relative to this file)
+
+upstreams:
+  bank:
+    command: python
+    args: [demo_bank_server.py]
+    cwd: .
+
+policy:
+  default: auto                 # unknown tools: risk heuristics, then Claude (if enabled), else human approval
+  redact_pii: true              # mask personal data in the audit log
+  redact_results: true          # mask personal data before the agent sees results
+  rate_limit_per_minute: 30
+  approval_timeout_seconds: 120
+  deny_if_args_match:
+    - "rm -rf"
+    - "(?i)drop\\s+table"
+  rules:                        # first match wins
+    - name: never-delete
+      tool: "*delete*"
+      action: deny
+      reason: Deleting records is never done by agents.
+    - name: big-transfers-need-a-human
+      tool: "bank.transfer_money"
+      when: [{arg: amount, op: gt, value: 1000}]
+      action: approve
+      reason: Transfers above 1,000 need a human.
+    - name: small-transfers-ok
+      tool: "bank.transfer_money"
+      action: allow
+      reason: Small transfers are within the agent's mandate.
+    - name: lookups
+      tool: "bank.get_*"
+      action: allow
