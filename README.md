@@ -2,7 +2,9 @@
 
 > A policy, human-approval and tamper-evident audit layer for AI agents. Put it between any MCP-speaking agent (Claude Code, Claude Desktop, your own) and the tools it can use.
 
-![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![Streamlit](https://img.shields.io/badge/UI-Streamlit-red) ![Claude](https://img.shields.io/badge/LLM-Claude-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![tests](https://github.com/ibru8171/ai-agent-guardrail-gateway/actions/workflows/tests.yml/badge.svg)](https://github.com/ibru8171/ai-agent-guardrail-gateway/actions/workflows/tests.yml) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![Streamlit](https://img.shields.io/badge/UI-Streamlit-red) ![Claude](https://img.shields.io/badge/LLM-Claude-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+![🛡️ AI Agent Guardrail Gateway screenshot](docs/screenshot.png)
 
 ## The problem it solves
 

@@ -15,9 +15,27 @@ st.set_page_config(page_title="Agent Guardrail Gateway", page_icon="🛡️", la
 st.title("🛡️ AI Agent Guardrail Gateway")
 st.caption("Every tool call your AI agents make: allowed, blocked, or waiting for a human. Logged tamper-evidently.")
 
+
+
+def inside_project(label: str, value: str, default: str) -> str:
+    """Resolve a path typed in the sidebar; only files inside this project folder (or GUARDGATE_DB) are allowed.
+
+    That keeps a hosted demo from reading or writing other files on the server.
+    """
+    p = Path(value).expanduser()
+    p = (ROOT / p if not p.is_absolute() else p).resolve()
+    trusted = os.getenv("GUARDGATE_DB")  # set by whoever started the app, so it may live elsewhere
+    if not p.is_relative_to(ROOT) and not (trusted and p == Path(trusted).expanduser().resolve()):
+        st.error(f"{label} must be inside the project folder; using {default}.")
+        p = (ROOT / default).resolve()
+    return str(p)
+
+
 with st.sidebar:
-    db_path = st.text_input("Audit database", os.getenv("GUARDGATE_DB", str(ROOT / "guardgate_audit.db")))
-    config_path = st.text_input("Gateway config", str(ROOT / "examples" / "gateway.yaml"))
+    db_default = os.getenv("GUARDGATE_DB", "guardgate_audit.db")
+    db_path = inside_project("Audit database", st.text_input("Audit database", db_default), "guardgate_audit.db")
+    config_path = inside_project("Gateway config", st.text_input("Gateway config", "examples/gateway.yaml"),
+                                 "examples/gateway.yaml")
     st.write("Claude risk judge and report summary: " + ("✅ on" if llm_available() else "⚪ offline (rules only)"))
     if st.button("Generate demo traffic", help="Runs sample calls through the real policy engine."):
         try:
